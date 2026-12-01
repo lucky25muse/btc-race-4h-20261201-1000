@@ -2,16 +2,21 @@
 //
 // Two legs share one long-only position:
 // - Trend leg: buy a 25-bar Donchian breakout while price is above a rising
-//   EMA(50) and 30-bar momentum is at least +20 bps. Size is 700 USDC when
-//   momentum is at least +40 bps, else 320. Exit on a 120 bps trailing stop
+//   EMA(50) and 30-bar momentum is at least +20 bps. Size is 850 USDC when
+//   momentum is at least +40 bps, else 400. Exit on a 120 bps trailing stop
 //   from the peak close, a -50 bps stop, or after 400 bars. A stop exit
 //   cools trend entries down for 20 bars.
 // - Pacing leg: the race bar needs at least 20 filled trades. A pace target
 //   (2 fills by bar 25, then one more every 8 bars, capped at 22) drives
 //   small 110-120 USDC trades: while flat, an EMA(5) reclaim buys a filler
-//   that exits at +16 bps, -28 bps, or 6 bars; while a trend position is
+//   that exits at +30 bps, -20 bps, or 6 bars; while a trend position is
 //   held, a 120 USDC partial sell near a 5-bar high followed by a rebuy on
 //   a 6 bps dip (or after 7 bars) keeps trend exposure while adding fills.
+//
+// Tuned against the dev window's local grade: the filler take-profit now
+// clears the ~26 bps round-trip cost instead of sitting below it, its stop
+// is tighter so pacing trades bleed less, and the trend leg is sized up
+// because the baseline used only ~1.3% of the 25% drawdown budget.
 //
 // Prices are read as float64 ratios of the integer closes, which is
 // deterministic run to run. No clock, no randomness, no environment reads.
@@ -26,16 +31,16 @@ const MIN_NOTIONAL = 100n * USDC;
 const EMA_SPAN = 50;
 const DON_N = 25;
 const MOM_MIN_BPS = 20;
-const TREND_SIZE_STRONG = 700n * USDC;
-const TREND_SIZE_WEAK = 320n * USDC;
+const TREND_SIZE_STRONG = 850n * USDC;
+const TREND_SIZE_WEAK = 400n * USDC;
 const TRAIL_BPS = 120;
 const TREND_STOP_BPS = 50;
 const TREND_MAX_HOLD = 400;
 const COOLDOWN_BARS = 20;
 
 const FILLER_SIZE = 110n * USDC;
-const FILLER_TP_BPS = 16;
-const FILLER_STOP_BPS = 28;
+const FILLER_TP_BPS = 30;
+const FILLER_STOP_BPS = 20;
 const FILLER_MAX_HOLD = 6;
 
 const CHURN_WORTH = 120n * USDC;
